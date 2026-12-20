@@ -1,0 +1,1017 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d0a">
+
+    <title>MineCheck — Minecraft Security Scanner</title>
+
+    <meta name="description" content="MineCheck — инструмент для проверки Minecraft Java Edition на подозрительные модификации и файлы.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #080d0a;
+            --surface: #101812;
+            --surface-light: #16221a;
+            --green: #42e477;
+            --green-dark: #20b957;
+            --text: #f0f7f1;
+            --muted: #91a197;
+            --border: rgba(255,255,255,.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(35,130,65,.13), transparent 50%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .container {
+            width: min(1120px, calc(100% - 40px));
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        header {
+            height: 82px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(8,13,10,.8);
+            backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 27px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            background: rgba(66,228,119,.12);
+            border: 1px solid rgba(66,228,119,.3);
+            border-radius: 11px;
+            color: var(--green);
+            font-size: 22px;
+        }
+
+        .logo span {
+            color: var(--green);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        nav a {
+            font-size: 13px;
+            color: var(--muted);
+            transition: .2s;
+        }
+
+        nav a:hover {
+            color: var(--green);
+        }
+
+        .language-button {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            padding: 9px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* HERO */
+
+        .hero {
+            padding: 115px 0 105px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--green);
+            background: rgba(66,228,119,.08);
+            border: 1px solid rgba(66,228,119,.2);
+            border-radius: 30px;
+            padding: 9px 15px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(52px, 8vw, 88px);
+            line-height: .98;
+            font-weight: 700;
+            letter-spacing: -2px;
+        }
+
+        .gradient {
+            background: linear-gradient(90deg, #42e477, #a4ffb9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-description {
+            max-width: 620px;
+            margin: 25px auto 35px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--green);
+            color: #07120a;
+            padding: 15px 25px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .primary-button:hover {
+            background: #75f49a;
+            transform: translateY(-2px);
+        }
+
+        .secondary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            padding: 15px 25px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .secondary-button:hover {
+            border-color: var(--green);
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero-bottom {
+            margin-top: 85px;
+            display: flex;
+            justify-content: center;
+            gap: 65px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 21px;
+            color: var(--green);
+        }
+
+        .hero-stat span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* GENERAL SECTIONS */
+
+        section {
+            padding: 85px 0;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 43px;
+            margin-bottom: 12px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* FEATURES */
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .feature-card {
+            padding: 27px;
+            background: linear-gradient(145deg, var(--surface), #0c130e);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            transition: .25s;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(66,228,119,.35);
+            transform: translateY(-3px);
+        }
+
+        .feature-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: rgba(66,228,119,.1);
+            color: var(--green);
+            border-radius: 10px;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* HOW IT WORKS */
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .step {
+            padding: 25px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 13px;
+        }
+
+        .step-number {
+            color: var(--green);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .step h3 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .step p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* DOWNLOAD */
+
+        #download {
+            background: linear-gradient(180deg, transparent, rgba(32,185,87,.045), transparent);
+        }
+
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .download-card {
+            position: relative;
+            background: linear-gradient(145deg, #142019, #0c130e);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 30px;
+            overflow: hidden;
+            transition: .25s;
+        }
+
+        .download-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(66,228,119,.4);
+        }
+
+        .download-card.beta {
+            border-color: rgba(255,190,75,.22);
+        }
+
+        .download-card.beta:hover {
+            border-color: rgba(255,190,75,.6);
+        }
+
+        .download-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .version-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: rgba(66,228,119,.1);
+            color: var(--green);
+            font-size: 23px;
+        }
+
+        .beta .version-icon {
+            background: rgba(255,190,75,.1);
+            color: #ffc45d;
+        }
+
+        .version-badge {
+            font-size: 10px;
+            letter-spacing: 1px;
+            font-weight: 800;
+            padding: 7px 10px;
+            border-radius: 5px;
+            color: var(--green);
+            background: rgba(66,228,119,.1);
+        }
+
+        .beta .version-badge {
+            color: #ffc45d;
+            background: rgba(255,190,75,.1);
+        }
+
+        .download-card h3 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 29px;
+            margin-bottom: 9px;
+        }
+
+        .download-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            min-height: 60px;
+        }
+
+        .version-info {
+            display: flex;
+            gap: 15px;
+            margin: 22px 0;
+            padding: 15px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .version-info div {
+            flex: 1;
+        }
+
+        .version-info span {
+            display: block;
+            font-size: 10px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .version-info strong {
+            font-size: 12px;
+        }
+
+        .download-button {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: var(--green);
+            color: #07120a;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .download-button:hover {
+            background: #75f49a;
+        }
+
+        .beta .download-button {
+            background: #ffc45d;
+        }
+
+        .beta .download-button:hover {
+            background: #ffda91;
+        }
+
+        .download-note {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* PRIVACY */
+
+        .privacy-box {
+            max-width: 800px;
+            margin: auto;
+            padding: 35px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .privacy-box .feature-icon {
+            margin: 0 auto 18px;
+        }
+
+        .privacy-box h3 {
+            margin-bottom: 12px;
+        }
+
+        .privacy-box p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* FAQ */
+
+        .faq {
+            max-width: 780px;
+            margin: auto;
+        }
+
+        details {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            padding: 18px 20px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        details p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+            margin-top: 14px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-content p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer-brand {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .footer-brand span {
+            color: var(--green);
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 750px) {
+            nav {
+                display: none;
+            }
+
+            .hero {
+                padding: 85px 0 65px;
+            }
+
+            .hero-bottom {
+                gap: 30px;
+                margin-top: 60px;
+            }
+
+            .features,
+            .steps,
+            .download-grid {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                padding: 65px 0;
+            }
+
+            .section-heading h2 {
+                font-size: 35px;
+            }
+
+            .download-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="container header-content">
+
+        <a href="#" class="logo">
+            <div class="logo-icon">✓</div>
+            MINE<span>CHECK</span>
+        </a>
+
+        <nav>
+            <a href="#features" data-ru="Возможности" data-en="Features">Возможности</a>
+            <a href="#how" data-ru="Инструкция" data-en="How it works">Инструкция</a>
+            <a href="#download" data-ru="Скачать" data-en="Download">Скачать</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+
+        <button class="language-button" id="languageButton">EN</button>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="hero">
+        <div class="container">
+
+            <div class="hero-label">
+                ● MINECRAFT SECURITY TOOL
+            </div>
+
+            <h1>
+                <span data-ru="Играй честно." data-en="Play fair.">Играй честно.</span>
+                <br>
+                <span class="gradient" data-ru="Проверяй уверенно." data-en="Check confidently.">Проверяй уверенно.</span>
+            </h1>
+
+            <p class="hero-description"
+               data-ru="MineCheck — проект инструмента для проверки Minecraft Java Edition на подозрительные файлы и модификации. Одно сканирование. Полный отчёт."
+               data-en="MineCheck is a planned tool for checking Minecraft Java Edition for suspicious files and modifications. One scan. A complete report.">
+                MineCheck — проект инструмента для проверки Minecraft Java Edition на подозрительные файлы и модификации. Одно сканирование. Полный отчёт.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#download" class="primary-button">
+                    ↓ <span data-ru="Скачать MineCheck" data-en="Download MineCheck">Скачать MineCheck</span>
+                </a>
+
+                <a href="#features" class="secondary-button"
+                   data-ru="Возможности →" data-en="Features →">
+                    Возможности →
+                </a>
+            </div>
+
+            <div class="hero-bottom">
+                <div class="hero-stat">
+                    <strong>Windows 10/11</strong>
+                    <span data-ru="Поддерживаемая ОС" data-en="Supported OS">Поддерживаемая ОС</span>
+                </div>
+
+                <div class="hero-stat">
+                    <strong>Java Edition</strong>
+                    <span data-ru="Целевая версия Minecraft" data-en="Target Minecraft edition">Целевая версия Minecraft</span>
+                </div>
+
+                <div class="hero-stat">
+                    <strong>FREE</strong>
+                    <span data-ru="Бесплатный проект" data-en="Free project">Бесплатный проект</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+
+    <section id="features">
+        <div class="container">
+
+            <div class="section-heading">
+                <h2 data-ru="Возможности MineCheck" data-en="MineCheck Features">Возможности MineCheck</h2>
+                <p data-ru="Что планируется реализовать в программе." data-en="What is planned for the application.">
+                    Что планируется реализовать в программе.
+                </p>
+            </div>
+
+            <div class="features">
+
+                <div class="feature-card">
+                    <div class="feature-icon">⌕</div>
+                    <h3 data-ru="Проверка файлов" data-en="File scanning">Проверка файлов</h3>
+                    <p data-ru="Поиск потенциально подозрительных файлов в выбранных директориях Minecraft."
+                       data-en="Searching for potentially suspicious files in selected Minecraft directories.">
+                        Поиск потенциально подозрительных файлов в выбранных директориях Minecraft.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">◈</div>
+                    <h3 data-ru="Проверка модификаций" data-en="Modification checks">Проверка модификаций</h3>
+                    <p data-ru="Анализ файлов модификаций и поиск известных подозрительных компонентов."
+                       data-en="Analysis of modification files and searching for known suspicious components.">
+                        Анализ файлов модификаций и поиск известных подозрительных компонентов.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⌘</div>
+                    <h3 data-ru="Анализ процессов" data-en="Process analysis">Анализ процессов</h3>
+                    <p data-ru="Предполагается проверка списка запущенных процессов на известные подозрительные признаки."
+                       data-en="Planned inspection of running processes for known suspicious indicators.">
+                        Предполагается проверка списка запущенных процессов на известные подозрительные признаки.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">▤</div>
+                    <h3 data-ru="Подробные отчёты" data-en="Detailed reports">Подробные отчёты</h3>
+                    <p data-ru="Планируется возможность сохранения результатов проверки в TXT и HTML."
+                       data-en="Plans include saving scan results in TXT and HTML formats.">
+                        Планируется возможность сохранения результатов проверки в TXT и HTML.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+
+    <section id="how">
+        <div class="container">
+
+            <div class="section-heading">
+                <h2 data-ru="Как это работает?" data-en="How does it work?">Как это работает?</h2>
+                <p data-ru="Предполагаемый сценарий использования MineCheck."
+                   data-en="The planned MineCheck workflow.">
+                    Предполагаемый сценарий использования MineCheck.
+                </p>
+            </div>
+
+            <div class="steps">
+
+                <div class="step">
+                    <div class="step-number">01</div>
+                    <h3 data-ru="Запусти программу" data-en="Launch the application">Запусти программу</h3>
+                    <p data-ru="Открой MineCheck на своём компьютере."
+                       data-en="Open MineCheck on your computer.">
+                        Открой MineCheck на своём компьютере.
+                    </p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">02</div>
+                    <h3 data-ru="Начни сканирование" data-en="Start scanning">Начни сканирование</h3>
+                    <p data-ru="Запусти проверку доступных файлов и других выбранных объектов."
+                       data-en="Start checking available files and other selected items.">
+                        Запусти проверку доступных файлов и других выбранных объектов.
+                    </p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">03</div>
+                    <h3 data-ru="Изучи результат" data-en="Review the results">Изучи результат</h3>
+                    <p data-ru="Посмотри найденные совпадения и изучи сформированный отчёт."
+                       data-en="Review detected matches and the generated report.">
+                        Посмотри найденные совпадения и изучи сформированный отчёт.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+
+    <section id="download">
+        <div class="container">
+
+            <div class="section-heading">
+                <h2 data-ru="Скачать MineCheck" data-en="Download MineCheck">Скачать MineCheck</h2>
+                <p data-ru="Выбери подходящую версию программы."
+                   data-en="Choose the version that suits you.">
+                    Выбери подходящую версию программы.
+                </p>
+            </div>
+
+            <div class="download-grid">
+
+                <!-- RELEASE -->
+
+                <div class="download-card">
+
+                    <div class="download-top">
+                        <div class="version-icon">✓</div>
+                        <div class="version-badge">STABLE RELEASE</div>
+                    </div>
+
+                    <h3>MineCheck Release</h3>
+
+                    <p data-ru="Стабильная версия MineCheck. Предназначена для обычного использования."
+                       data-en="The stable version of MineCheck. Designed for everyday use.">
+                        Стабильная версия MineCheck. Предназначена для обычного использования.
+                    </p>
+
+                    <div class="version-info">
+                        <div>
+                            <span data-ru="Канал" data-en="Channel">Канал</span>
+                            <strong>Release</strong>
+                        </div>
+
+                        <div>
+                            <span data-ru="Стабильность" data-en="Stability">Стабильность</span>
+                            <strong data-ru="Стабильная" data-en="Stable">Стабильная</strong>
+                        </div>
+                    </div>
+
+                    <a class="download-button"
+                       href="./MineCheckRelease.exe"
+                       download="MineCheckRelease.exe">
+                        ↓ <span data-ru="Скачать Release" data-en="Download Release">Скачать Release</span>
+                    </a>
+
+                </div>
+
+                <!-- BETA -->
+
+                <div class="download-card beta">
+
+                    <div class="download-top">
+                        <div class="version-icon">⚡</div>
+                        <div class="version-badge">BETA TESTING</div>
+                    </div>
+
+                    <h3>MineCheck Beta</h3>
+
+                    <p data-ru="Тестовая версия с экспериментальными возможностями. Возможны ошибки и нестабильная работа."
+                       data-en="A testing version with experimental features. Bugs and instability may occur.">
+                        Тестовая версия с экспериментальными возможностями. Возможны ошибки и нестабильная работа.
+                    </p>
+
+                    <div class="version-info">
+                        <div>
+                            <span data-ru="Канал" data-en="Channel">Канал</span>
+                            <strong>Beta</strong>
+                        </div>
+
+                        <div>
+                            <span data-ru="Стабильность" data-en="Stability">Стабильность</span>
+                            <strong data-ru="Тестовая" data-en="Experimental">Тестовая</strong>
+                        </div>
+                    </div>
+
+                    <a class="download-button"
+                       href="./MineCheckBeta.exe"
+                       download="MineCheckBeta.exe">
+                        ↓ <span data-ru="Скачать Beta" data-en="Download Beta">Скачать Beta</span>
+                    </a>
+
+                </div>
+
+            </div>
+
+            <p class="download-note"
+               data-ru="Обе версии предназначены для Windows 10 и Windows 11. Скачивай исполняемые файлы только с официального сайта MineCheck."
+               data-en="Both versions are intended for Windows 10 and Windows 11. Download executable files only from the official MineCheck website.">
+                Обе версии предназначены для Windows 10 и Windows 11. Скачивай исполняемые файлы только с официального сайта MineCheck.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- PRIVACY -->
+
+    <section>
+        <div class="container">
+
+            <div class="privacy-box">
+                <div class="feature-icon">◇</div>
+
+                <h3 data-ru="Прозрачность и конфиденциальность"
+                    data-en="Transparency and privacy">
+                    Прозрачность и конфиденциальность
+                </h3>
+
+                <p data-ru="Планируется локальная проверка файлов на компьютере пользователя без отправки результатов на сервер. Фактическое поведение будет описано после реализации программы."
+                   data-en="Local scanning without sending results to a server is planned. The actual behavior will be documented after the application is implemented.">
+                    Планируется локальная проверка файлов на компьютере пользователя без отправки результатов на сервер. Фактическое поведение будет описано после реализации программы.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FAQ -->
+
+    <section id="faq">
+        <div class="container">
+
+            <div class="section-heading">
+                <h2>FAQ</h2>
+                <p data-ru="Часто задаваемые вопросы."
+                   data-en="Frequently asked questions.">
+                    Часто задаваемые вопросы.
+                </p>
+            </div>
+
+            <div class="faq">
+
+                <details>
+                    <summary data-ru="Что такое MineCheck?"
+                             data-en="What is MineCheck?">
+                        Что такое MineCheck?
+                    </summary>
+                    <p data-ru="MineCheck — разрабатываемый инструмент для проверки Minecraft Java Edition на подозрительные файлы и модификации."
+                       data-en="MineCheck is a planned tool for checking Minecraft Java Edition for suspicious files and modifications.">
+                        MineCheck — разрабатываемый инструмент для проверки Minecraft Java Edition на подозрительные файлы и модификации.
+                    </p>
+                </details>
+
+                <details>
+                    <summary data-ru="Чем Release отличается от Beta?"
+                             data-en="What is the difference between Release and Beta?">
+                        Чем Release отличается от Beta?
+                    </summary>
+                    <p data-ru="Release — стабильный канал. Beta — тестовый канал, где могут появляться экспериментальные функции."
+                       data-en="Release is the stable channel. Beta is the testing channel where experimental features may appear.">
+                        Release — стабильный канал. Beta — тестовый канал, где могут появляться экспериментальные функции.
+                    </p>
+                </details>
+
+                <details>
+                    <summary data-ru="Поддерживает ли MineCheck Minecraft Bedrock?"
+                             data-en="Does MineCheck support Minecraft Bedrock?">
+                        Поддерживает ли MineCheck Minecraft Bedrock?
+                    </summary>
+                    <p data-ru="Проект ориентирован на Minecraft Java Edition."
+                       data-en="The project is focused on Minecraft Java Edition.">
+                        Проект ориентирован на Minecraft Java Edition.
+                    </p>
+                </details>
+
+                <details>
+                    <summary data-ru="Гарантирует ли проверка обнаружение всех читов?"
+                             data-en="Does the scan guarantee detection of all cheats?">
+                        Гарантирует ли проверка обнаружение всех читов?
+                    </summary>
+                    <p data-ru="Нет. Ни один сканер не гарантирует обнаружение всех возможных модификаций. Подозрительное совпадение также не обязательно означает наличие чита."
+                       data-en="No. No scanner can guarantee detection of every possible modification. A suspicious match does not necessarily mean a cheat is present.">
+                        Нет. Ни один сканер не гарантирует обнаружение всех возможных модификаций. Подозрительное совпадение также не обязательно означает наличие чита.
+                    </p>
+                </details>
+
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container footer-content">
+
+        <div class="footer-brand">
+            MINE<span>CHECK</span>
+        </div>
+
+        <p>© 2026 MineCheck. All rights reserved.</p>
+
+        <p data-ru="Одно сканирование. Полный отчёт."
+           data-en="One scan. A complete report.">
+            Одно сканирование. Полный отчёт.
+        </p>
+
+    </div>
+</footer>
+
+<script>
+    const languageButton = document.getElementById("languageButton");
+
+    let currentLanguage = "ru";
+
+    languageButton.addEventListener("click", () => {
+
+        currentLanguage = currentLanguage === "ru" ? "en" : "ru";
+
+        document.documentElement.lang = currentLanguage;
+
+        languageButton.textContent =
+            currentLanguage === "ru" ? "EN" : "RU";
+
+        document.querySelectorAll("[data-ru][data-en]").forEach(element => {
+            element.textContent = element.getAttribute(
+                `data-${currentLanguage}`
+            );
+        });
+
+    });
+</script>
+
+</body>
+</html>
